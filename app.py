@@ -878,7 +878,7 @@ with tab3:
     # ── Region grouping (same as the Google dashboard). Edit here if campaigns change. ──
     def region_of(n):
         l = n.lower()
-        if "oc/san diego" in l or "ventura/central coast" in l: return "Other"
+        if "oc/san diego" in l or "ventura/central coast" in l or "austin" in l: return "LA"   # per the Bing region file
         if "pmax" in l or "performance max" in l: return "PMAX"
         if "brand" in l: return "Brand"
         if "rlsa" in l: return "RLSA"
@@ -887,7 +887,7 @@ with tab3:
         if any(k in l for k in ["inland empire","orange county","pasadena","ventura county","ie - palm springs"]): return "LA"
         if "san diego" in l: return "San Diego"
         if any(k in l for k in ["bay area","central coast","fresno","sacramento","bakersfield"]): return "NorCal"
-        if any(k in l for k in ["arizona","austin","tucson","las vegas","san antonio","utah"]): return "Emerging Markets"
+        if any(k in l for k in ["arizona","tucson","las vegas","san antonio","utah"]): return "Emerging Markets"
         return "Other"
     reg_n = {}
     for n in active:
