@@ -102,6 +102,7 @@ CAMPAIGN_RENAMES = [
     ("Competitors - USA",    "Competitors",                (2000, 1)),   # all months
     ("BayArear",             "Bay Area Single Form",       (2000, 1)),   # typo in CRM event name
     ("BayArea",              "Bay Area Single Form",       (2000, 1)),   # CRM event name -> same campaign as cost
+    ("AUS_whole_house_water", "Austin",                    (2000, 1)),   # CRM event name -> Austin campaign
 ]
 
 
