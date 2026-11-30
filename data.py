@@ -100,23 +100,10 @@ def _norm(name):
 CAMPAIGN_RENAMES = [
     ("Pasadena Single Form", "Pasadena Single Form - New", (2026, 6)),
     ("Competitors - USA",    "Competitors",                (2000, 1)),   # all months
+    ("BayArear",             "Bay Area Single Form",       (2000, 1)),   # typo in CRM event name
+    ("BayArea",              "Bay Area Single Form",       (2000, 1)),   # CRM event name -> same campaign as cost
 ]
 
-# ── Regional office name typos ────────────────────────────────────────────────
-# (typo, correct name, (year, month) it starts). Rows are summed later by name.
-REGION_RENAMES = [
-    ("BayArear", "BayArea", (2026, 10)),
-]
-
-def _apply_region_renames(df, col):
-    for old, new, (ry, rm) in REGION_RENAMES:
-        yr = pd.to_numeric(df["year"], errors="coerce")
-        mo = df["month"].astype(str).str.strip().map(_MONTH_NUM)
-        moved = (df[col].astype(str).str.strip() == old) & ((yr * 100 + mo) >= ry * 100 + rm)
-        if moved.any():
-            df = df.copy()
-            df.loc[moved, col] = new
-    return df
 
 _MONTH_NUM = {"Jan":1,"Feb":2,"Mar":3,"Apr":4,"May":5,"Jun":6,
               "Jul":7,"Aug":8,"Sep":9,"Oct":10,"Nov":11,"Dec":12,
@@ -325,7 +312,6 @@ def get_regional_detail(from_year=None, from_month=None, to_year=None, to_month=
         df = df[df["region"] != "Regional Office"]
         df = df[df["campaign"] != "Campaign"]
         df = _apply_campaign_renames(df)
-        df = _apply_region_renames(df, "region")
 
         MONTH_MAP = {"Jan":1,"Feb":2,"Mar":3,"Apr":4,"May":5,"Jun":6,
                      "Jul":7,"Aug":8,"Sep":9,"Oct":10,"Nov":11,"Dec":12,
@@ -393,7 +379,6 @@ def get_regional_data(from_year=None, from_month=None, to_year=None, to_month=No
             df[col] = pd.NA
     df = df.dropna(subset=["name"])
     df = df[~df["name"].astype(str).str.contains("row|update|office|regional|add new", case=False, na=False)]
-    df = _apply_region_renames(df, "name")
 
     MONTH_MAP = {"Jan":1,"Feb":2,"Mar":3,"Apr":4,"May":5,"Jun":6,
                  "Jul":7,"Aug":8,"Sep":9,"Oct":10,"Nov":11,"Dec":12,
