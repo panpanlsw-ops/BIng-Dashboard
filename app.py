@@ -579,7 +579,15 @@ with tab2:
         with t2c5: t2_ty = st.selectbox("To Year", [2025,2026], index=[2025,2026].index(yesterday.year), key="t2ty")
     st.caption(f"Showing: {t2_fm} {t2_fy} – {t2_tm} {t2_ty}" + ("  ·  Brand leads excluded" if t2_nobrand else ""))
 
-    offices = get_regional_data(t2_fy, MONTH_NUM[t2_fm], t2_ty, MONTH_NUM[t2_tm], exclude_brand=t2_nobrand)
+    import data as _data_mod
+    try:
+        offices = get_regional_data(t2_fy, MONTH_NUM[t2_fm], t2_ty, MONTH_NUM[t2_tm], exclude_brand=t2_nobrand)
+        _brand_ok = True
+    except TypeError:
+        _brand_ok = False
+        st.warning("The Exclude Brand checkbox needs the newest data.py. Streamlit is loading an older one "
+                   f"({getattr(_data_mod, '__file__', 'unknown path')}). Replace it, then reboot the app.")
+        offices = get_regional_data(t2_fy, MONTH_NUM[t2_fm], t2_ty, MONTH_NUM[t2_tm])
     total_ul    = sum(o["ul"]    for o in offices)
     total_nl    = sum(o["nl"]    for o in offices)
     total_apt   = sum(o["apt"]   for o in offices)
@@ -621,7 +629,10 @@ with tab2:
               "#639922","#888780","#E24B4A","#7F77DD","#5DCAA5","#F0997B",
               "#97C459","#EF9F27","#ED93B1","#B4B2A9"]
 
-    detail_data = get_regional_detail(t2_fy, MONTH_NUM[t2_fm], t2_ty, MONTH_NUM[t2_tm], exclude_brand=t2_nobrand)
+    try:
+        detail_data = get_regional_detail(t2_fy, MONTH_NUM[t2_fm], t2_ty, MONTH_NUM[t2_tm], exclude_brand=t2_nobrand and _brand_ok)
+    except TypeError:
+        detail_data = get_regional_detail(t2_fy, MONTH_NUM[t2_fm], t2_ty, MONTH_NUM[t2_tm])
     rows_html = ""
     pie_names = []
     pie_leads = []
